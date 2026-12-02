@@ -344,6 +344,18 @@ sujet et modélisation microservices.
 dépôt. La logique métier complète sera développée après validation de la
 conception.
 
+#### Endpoints de test – Oral Practice
+
+| Direct vers le microservice – Test | http://localhost:8079/oral/test |
+| Via l'API Gateway – Test | http://localhost:8090/oral/test |
+| Direct vers le microservice – Hello | http://localhost:8079/api/Hello/hello |
+| Via l'API Gateway – Hello | http://localhost:8090/oral/api/Hello/hello |
+
+#### Documentation API – Oral Practice
+
+| OpenAPI JSON (direct) | http://localhost:8079/v3/api-docs |
+| Swagger UI (direct) | http://localhost:8079/swagger-ui.html |
+
 ------------------------------------------------------------------------
 
 *SpeakUP --- Parlez, progressez, maîtrisez.*

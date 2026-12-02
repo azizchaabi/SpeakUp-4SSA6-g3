@@ -26,6 +26,17 @@ public class GatewayApplication {
         return builder.routes()
                 .route("Oral", r -> r.path("/oral/**")
                         .uri("lb://oral-practice"))
+                .route("ai-speech-analysis", r -> r.path("/api/speech/**")
+                        .uri("lb://AI-SPEECH-ANALYSIS"))
+                .route("exam-simulation", r -> r.path("/exam/**")
+                        .filters(f -> f.stripPrefix(1))
+                        .uri("lb://exam-simulation"))
+                .route("evaluation-feedback", r -> r.path("/evaluation/**")
+                        .filters(f -> f.stripPrefix(1))
+                        .uri("lb://Evaluation_Feedback"))
+                .route("learning-content", r -> r.path("/learning/**")
+                        .filters(f -> f.stripPrefix(1))
+                        .uri("lb://Learning_Content"))
                 .build();
     }
 }

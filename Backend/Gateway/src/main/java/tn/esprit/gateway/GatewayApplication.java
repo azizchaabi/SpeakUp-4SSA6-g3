@@ -21,6 +21,8 @@ public class GatewayApplication {
         return builder.routes()
                 .route("Oral", r -> r.path("/oral/**")
                         .uri("lb://oral-practice"))
+                .route("ai-speech-analysis", r -> r.path("/api/speech/**")
+                        .uri("lb://AI-SPEECH-ANALYSIS"))
                 .build();
     }
 }

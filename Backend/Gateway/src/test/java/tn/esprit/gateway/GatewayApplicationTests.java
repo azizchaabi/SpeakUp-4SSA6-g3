@@ -1,4 +1,4 @@
-package tn.boutique.gateway;
+package tn.esprit.gateway;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

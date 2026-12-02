@@ -33,10 +33,13 @@ public class GatewayApplication {
                         .uri("lb://exam-simulation"))
                 .route("evaluation-feedback", r -> r.path("/evaluation/**")
                         .filters(f -> f.stripPrefix(1))
-                        .uri("lb://Evaluation_Feedback"))
+                        .uri("lb://evaluation-feedback"))
                 .route("learning-content", r -> r.path("/learning/**")
                         .filters(f -> f.stripPrefix(1))
-                        .uri("lb://Learning_Content"))
+                        .uri("lb://learning-content"))
+                .route("progress-dashboard", r -> r.path("/progress/**")
+                        .filters(f -> f.stripPrefix(1))
+                        .uri("lb://progress-dashboard"))
                 .build();
     }
 }

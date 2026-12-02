@@ -4,7 +4,22 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="d2069b5f-0ab2-424c-80d6-c411f91661ba" name="Changes" comment="" />
+    <list default="true" id="d2069b5f-0ab2-424c-80d6-c411f91661ba" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/Backend/Gateway/.gitattributes" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Backend/Gateway/.gitignore" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Backend/Gateway/.mvn/wrapper/maven-wrapper.properties" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Backend/Gateway/mvnw" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Backend/Gateway/mvnw.cmd" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Backend/Gateway/pom.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Backend/Gateway/src/main/java/tn/boutique/gateway/GatewayApplication.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Backend/Gateway/src/main/resources/application.properties" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Backend/Gateway/src/test/java/tn/boutique/gateway/GatewayApplicationTests.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Backend/AI Speech Analysis/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/Backend/AI Speech Analysis/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Backend/AI Speech Analysis/app/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/Backend/AI Speech Analysis/app/main.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Backend/AI Speech Analysis/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/Backend/AI Speech Analysis/requirements.txt" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -18,7 +33,7 @@
     </option>
   </component>
   <component name="Git.Settings">
-    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/Backend/Gateway" />
   </component>
   <component name="MarkdownSettingsMigration">
     <option name="stateVersion" value="1" />
@@ -104,26 +119,29 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "RunOnceActivity.OpenProjectViewOnStart": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "Spring Boot.EvaluationFeedbackApplication.executor": "Run",
-    "Spring Boot.ExamSimulationApplication.executor": "Run",
-    "git-widget-placeholder": "aziz__abbes",
-    "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "C:/Users/daass/OneDrive/Bureau/projet web distribuer/SpeakUp-4SSA6-g3/Backend",
-    "node.js.detected.package.jshint": "true",
-    "node.js.selected.package.jshint": "",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "project.structure.last.edited": "SDKs",
-    "project.structure.proportion": "0.15",
-    "project.structure.side.proportion": "0.2",
-    "settings.editor.selected.configurable": "reference.settings.project.maven.runner",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;RunOnceActivity.OpenProjectViewOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;Spring Boot.EvaluationFeedbackApplication.executor&quot;: &quot;Run&quot;,
+    &quot;Spring Boot.ExamSimulationApplication.executor&quot;: &quot;Run&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/medaz/OneDrive/Bureau/ProjetSOA-4SSA6-g3/ProjetSOA-4SSA6-g3&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;SDKs&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.15&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.2&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;reference.settings.project.maven.runner&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="C:\Users\daass\OneDrive\Bureau\projet web distribuer\SpeakUp-4SSA6-g3\Documentation\Presentation" />
@@ -181,6 +199,8 @@
       <option name="presentableId" value="Default" />
       <updated>1794348965634</updated>
       <workItem from="1794487567622" duration="198000" />
+      <workItem from="1795682531955" duration="3248000" />
+      <workItem from="1795700813590" duration="51000" />
     </task>
     <servers />
   </component>

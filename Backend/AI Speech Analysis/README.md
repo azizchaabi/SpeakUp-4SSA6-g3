@@ -8,7 +8,8 @@ Microservice REST développé avec **FastAPI** et **Pydantic** pour l'analyse de
 
 ## 1. Fonctionnalités
 
-- **Vérification de santé (Health Check)** : Endpoints pour vérifier la disponibilité et le statut du microservice.
+- **Enregistrement Eureka Client (Service Discovery)** : Enregistrement et désenregistrement automatiques auprès du serveur Netflix Eureka (`py-eureka-client` via `lifespan` FastAPI), support multi-instances par port configurable (`PORT`).
+- **Vérification de santé (Health Check)** : Endpoints pour vérifier la disponibilité et le statut du microservice (`/health`, `/info`, `/api/speech/status`).
 - **Support multilingue** : Consultation des langues gérées (français `fr` et anglais `en`).
 - **Analyse orale simulée** : Évaluation du texte prononcé avec calcul de scores de prononciation, fluidité, intonation, score global et feedback pédagogique.
 - **Documentation OpenAPI & Swagger UI interactive** : Validation Pydantic stricte, exemples de requêtes/réponses et test direct depuis le navigateur.
@@ -41,6 +42,8 @@ AI Speech Analysis/
 
 | Méthode | Endpoint | Description |
 |---|---|---|
+| `GET` | `/health` | Health Check standard utilisé par Eureka et orchestrateurs |
+| `GET` | `/info` | Métadonnées et statut du service pour la page de statut Eureka |
 | `GET` | `/api/speech/hello` | Message confirmant le bon fonctionnement du microservice |
 | `GET` | `/api/speech/status` | Statut opérationnel (`UP`) et version du microservice |
 | `GET` | `/api/speech/languages` | Liste des langues prises en charge (`fr`, `en`) |
@@ -48,11 +51,12 @@ AI Speech Analysis/
 
 ---
 
-## 4. Installation et Démarrage (PowerShell)
+## 4. Installation, Configuration et Démarrage (PowerShell)
 
 ### Prérequis
 - **Python 3.10+** (testé sous Python 3.13)
 - PowerShell
+- Serveur Eureka opérationnel sur `http://localhost:8761/eureka` (Spring Cloud Eureka Server)
 
 ### Étape 1 : Se positionner dans le dossier du microservice
 
@@ -60,39 +64,77 @@ AI Speech Analysis/
 Set-Location -Path "Backend\AI Speech Analysis"
 ```
 
-### Étape 2 : Créer l'environnement virtuel Python
-
-```powershell
-python -m venv venv
-```
-
-### Étape 3 : Activer l'environnement virtuel
+### Étape 2 : Activer l'environnement virtuel
 
 ```powershell
 .\venv\Scripts\Activate.ps1
 ```
 
-> *Si l'exécution de scripts est restreinte sur votre machine PowerShell, autorisez-la temporairement pour la session actuelle :*
+> *Si l'environnement virtuel n'existe pas encore ou si l'exécution de scripts est restreinte :*
 > ```powershell
+> python -m venv venv
 > Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 > .\venv\Scripts\Activate.ps1
 > ```
 
-### Étape 4 : Installer les dépendances
+### Étape 3 : Installer les dépendances (dont `py-eureka-client`)
 
 ```powershell
 pip install -r requirements.txt
 ```
 
-### Étape 5 : Lancer le serveur de développement
+### Étape 4 : Variables d'environnement supportées
 
+| Variable | Valeur par défaut | Description |
+|---|---|---|
+| `PORT` | `8000` | Port d'écoute du microservice |
+| `EUREKA_SERVER` | `http://localhost:8761/eureka` | URL du serveur d'enregistrement Eureka |
+| `EUREKA_APP_NAME` | `AI-SPEECH-ANALYSIS` | Nom logique du microservice dans Eureka |
+| `INSTANCE_HOST` | `localhost` | Hôte annoncé au registre Eureka |
+| `INSTANCE_ID` | `<APP_NAME>:<HOST>:<PORT>` | Identifiant unique de l'instance |
+
+### Étape 5 : Lancer le microservice
+
+#### Instance 1 (port 8000 par défaut) :
 ```powershell
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+$env:PORT = "8000"
+uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+# ou directement :
+python -m app.main
+```
+
+#### Instance 2 (multi-instances sur un autre port, ex. 8001) :
+Dans une deuxième fenêtre PowerShell :
+```powershell
+Set-Location -Path "Backend\AI Speech Analysis"
+.\venv\Scripts\Activate.ps1
+$env:PORT = "8001"
+uvicorn app.main:app --host 127.0.0.1 --port 8001 --reload
+# ou directement :
+python -m app.main
 ```
 
 ---
 
-## 5. Accès à la documentation Swagger UI
+## 5. Vérification de l'enregistrement dans Eureka
+
+1. **Dashboard Web Eureka :**
+   Ouvrez [http://localhost:8761](http://localhost:8761) dans votre navigateur.
+   Sous la section **Instances currently registered with Eureka**, vous verrez :
+   - **Application** : `AI-SPEECH-ANALYSIS`
+   - **Status** : `UP (1) - AI-SPEECH-ANALYSIS:localhost:8000` (ou `UP (2)` si 2 instances sont lancées).
+
+2. **Vérification via PowerShell (API REST Eureka) :**
+   ```powershell
+   Invoke-RestMethod -Uri "http://localhost:8761/eureka/apps/AI-SPEECH-ANALYSIS" -Headers @{ Accept = "application/json" }
+   ```
+
+3. **Arrêt propre :**
+   Lorsque vous pressez `Ctrl + C` dans la console FastAPI, le lifespan intercepte l'événement d'arrêt et envoie automatiquement une requête de désenregistrement (`DELETE /eureka/apps/AI-SPEECH-ANALYSIS/<instance_id>`) au serveur Eureka. L'instance disparaît proprement du dashboard.
+
+---
+
+## 6. Accès à la documentation Swagger UI
 
 Une fois le serveur démarré, accédez directement à la documentation interactive dans votre navigateur :
 
@@ -102,7 +144,7 @@ Une fois le serveur démarré, accédez directement à la documentation interact
 
 ---
 
-## 6. Exemples de Requêtes et Réponses
+## 7. Exemples de Requêtes et Réponses
 
 ### 1. `GET /api/speech/hello`
 **Requête (PowerShell) :**

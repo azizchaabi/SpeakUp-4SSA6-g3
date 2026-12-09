@@ -1,8 +1,13 @@
 package com.speakup.oralpractice;
 
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
+import org.springframework.cloud.client.loadbalancer.LoadBalanced;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
+import org.springframework.web.client.RestClient;
 
 @SpringBootApplication
 @EnableDiscoveryClient
@@ -10,6 +15,19 @@ public class OralPracticeApplication {
 
     public static void main(String[] args) {
         SpringApplication.run(OralPracticeApplication.class, args);
+    }
+
+    @Bean
+    @Primary
+    public RestClient.Builder restClientBuilder() {
+        return RestClient.builder();
+    }
+
+    @Bean
+    @LoadBalanced
+    @Qualifier("loadBalancedRestClientBuilder")
+    public RestClient.Builder loadBalancedRestClientBuilder() {
+        return RestClient.builder();
     }
 
 }

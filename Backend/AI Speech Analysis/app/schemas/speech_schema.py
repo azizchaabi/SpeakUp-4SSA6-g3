@@ -1,5 +1,6 @@
+from datetime import datetime, timezone
 from enum import Enum
-from typing import List
+from typing import List, Optional
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -95,6 +96,21 @@ class LanguagesResponse(BaseModel):
 
 class SpeechAnalyzeRequest(BaseModel):
     """Request schema for speech analysis submission."""
+    recordingId: Optional[str] = Field(
+        default=None,
+        description="Optional recording identifier from Oral Practice.",
+        examples=["rec-12345"]
+    )
+    sessionId: Optional[str] = Field(
+        default=None,
+        description="Optional oral practice session identifier.",
+        examples=["sess-12345"]
+    )
+    userId: Optional[str] = Field(
+        default=None,
+        description="Optional learner identifier for notification correlation.",
+        examples=["user-42"]
+    )
     language: LanguageEnum = Field(
         ...,
         description="Language of the spoken input ('fr' for French, 'en' for English).",
@@ -111,6 +127,8 @@ class SpeechAnalyzeRequest(BaseModel):
     model_config = ConfigDict(
         json_schema_extra={
             "example": {
+                "recordingId": "rec-12345",
+                "userId": "user-42",
                 "language": "fr",
                 "text": "Bonjour, je suis ravi de participer à cette séance d'entraînement oral."
             }
@@ -179,4 +197,23 @@ class SpeechAnalyzeResponse(BaseModel):
                 "isSimulated": True
             }
         }
+    )
+
+
+class SpeechAnalysisCompletedEvent(BaseModel):
+    """Event published to RabbitMQ when a speech analysis completes."""
+    eventType: str = Field(default="SPEECH_ANALYSIS_COMPLETED")
+    userId: Optional[str] = None
+    sessionId: Optional[str] = None
+    recordingId: Optional[str] = None
+    message: str
+    status: str = Field(default="COMPLETED")
+    language: str
+    overallScore: float
+    pronunciationScore: float
+    fluencyScore: float
+    intonationScore: float
+    feedback: str
+    timestamp: str = Field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
     )

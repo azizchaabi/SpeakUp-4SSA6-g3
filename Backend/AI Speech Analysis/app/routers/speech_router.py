@@ -1,10 +1,12 @@
 """API routes for speech analysis and service health endpoints."""
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, HTTPException, status
 
+from app.messaging.rabbitmq_publisher import rabbitmq_publisher
 from app.schemas.speech_schema import (
     HelloResponse,
     LanguagesResponse,
+    SpeechAnalysisCompletedEvent,
     SpeechAnalyzeRequest,
     SpeechAnalyzeResponse,
     StatusResponse,
@@ -77,7 +79,10 @@ async def get_languages() -> LanguagesResponse:
         }
     }
 )
-async def analyze_speech(payload: SpeechAnalyzeRequest) -> SpeechAnalyzeResponse:
+async def analyze_speech(
+    payload: SpeechAnalyzeRequest,
+    background_tasks: BackgroundTasks,
+) -> SpeechAnalyzeResponse:
     """Process speech input and return pronunciation, fluency, intonation, and feedback."""
     if not payload.text or not payload.text.strip():
         raise HTTPException(
@@ -85,4 +90,21 @@ async def analyze_speech(payload: SpeechAnalyzeRequest) -> SpeechAnalyzeResponse
             detail="Text cannot be empty or contain only blank spaces."
         )
 
-    return SpeechService.analyze_speech(payload)
+    result = SpeechService.analyze_speech(payload)
+
+    event = SpeechAnalysisCompletedEvent(
+        userId=payload.userId,
+        sessionId=payload.sessionId or payload.recordingId,
+        recordingId=payload.recordingId,
+        message=f"Analyse orale terminée (score global : {result.overallScore}/100).",
+        status="COMPLETED",
+        language=payload.language.value,
+        overallScore=result.overallScore,
+        pronunciationScore=result.pronunciationScore,
+        fluencyScore=result.fluencyScore,
+        intonationScore=result.intonationScore,
+        feedback=result.feedback,
+    )
+    background_tasks.add_task(rabbitmq_publisher.publish_analysis_completed, event)
+
+    return result

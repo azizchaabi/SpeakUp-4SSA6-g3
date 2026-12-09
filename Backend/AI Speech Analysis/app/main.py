@@ -13,6 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 import py_eureka_client.eureka_client as eureka_client
 
+from app.messaging.rabbitmq_publisher import rabbitmq_publisher
 from app.routers.speech_router import router as speech_router
 
 # Configure logging
@@ -96,9 +97,12 @@ async def lifespan(app: FastAPI):
             "Microservice will continue running in standalone mode."
         )
 
+    await rabbitmq_publisher.connect()
+
     yield
 
     # Shutdown phase
+    await rabbitmq_publisher.close()
     if eureka_registered:
         logger.info(f"[Eureka] Deregistering '{instance_id}' from Eureka server...")
         try:

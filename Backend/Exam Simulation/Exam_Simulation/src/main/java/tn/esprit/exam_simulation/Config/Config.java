@@ -26,7 +26,7 @@ import org.springframework.context.annotation.Configuration;
                         """,
                 contact = @Contact(name = "Équipe SpeakUp")
         ),
-        servers = @Server(url = "http://localhost:8084", description = "Serveur local")
+        servers = @Server(url = "http://localhost:8081", description = "Serveur local")
 )
 public class Config {
 }

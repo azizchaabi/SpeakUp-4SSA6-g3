@@ -6,6 +6,7 @@ import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.core.TopicExchange;
 import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
 import org.springframework.amqp.support.converter.MessageConverter;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,6 +23,12 @@ public class RabbitMQConfig {
     @Value("${speakup.rabbitmq.routing-key:speech.analysis.completed}")
     private String routingKey;
 
+    @Value("${speakup.rabbitmq.learning-queue:learning-content-queue}")
+    private String learningQueueName;
+
+    @Value("${speakup.rabbitmq.learning-routing-key:learning.content.*.published}")
+    private String learningRoutingKey;
+
     @Bean
     public TopicExchange speakupEventsExchange() {
         return new TopicExchange(exchangeName, true, false);
@@ -33,10 +40,28 @@ public class RabbitMQConfig {
     }
 
     @Bean
-    public Binding speechAnalysisBinding(Queue speechAnalysisQueue, TopicExchange speakupEventsExchange) {
+    public Binding speechAnalysisBinding(
+            @Qualifier("speechAnalysisQueue") Queue speechAnalysisQueue,
+            TopicExchange speakupEventsExchange
+    ) {
         return BindingBuilder.bind(speechAnalysisQueue)
                 .to(speakupEventsExchange)
                 .with(routingKey);
+    }
+
+    @Bean
+    public Queue learningContentQueue() {
+        return new Queue(learningQueueName, true);
+    }
+
+    @Bean
+    public Binding learningContentBinding(
+            @Qualifier("learningContentQueue") Queue learningContentQueue,
+            TopicExchange speakupEventsExchange
+    ) {
+        return BindingBuilder.bind(learningContentQueue)
+                .to(speakupEventsExchange)
+                .with(learningRoutingKey);
     }
 
     @Bean

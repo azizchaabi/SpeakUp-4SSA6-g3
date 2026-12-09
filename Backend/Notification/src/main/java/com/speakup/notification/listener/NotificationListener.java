@@ -1,5 +1,6 @@
 package com.speakup.notification.listener;
 
+import com.speakup.notification.dto.LearningContentEvent;
 import com.speakup.notification.dto.SpeechAnalysisEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,12 +32,42 @@ public class NotificationListener {
         );
 
         Map<String, Object> notification = new LinkedHashMap<>();
+        notification.put("source", "AI-SPEECH-ANALYSIS");
         notification.put("eventType", event.getEventType());
         notification.put("userId", event.getUserId());
         notification.put("sessionId", event.getSessionId());
         notification.put("status", event.getStatus());
         notification.put("message", event.getMessage());
         notification.put("overallScore", event.getOverallScore());
+        notification.put("receivedAt", Instant.now().toString());
+        notifications.add(notification);
+    }
+
+    @RabbitListener(queues = "${speakup.rabbitmq.learning-queue:learning-content-queue}")
+    public void handleLearningContentPublished(LearningContentEvent event) {
+        log.info(
+                "[RabbitMQ] Received learning event={} contentType={} contentId={} title='{}' level={} lang={}",
+                event.getEventType(),
+                event.getContentType(),
+                event.getContentId(),
+                event.getTitle(),
+                event.getCecrLevel(),
+                event.getLanguage()
+        );
+
+        Map<String, Object> notification = new LinkedHashMap<>();
+        notification.put("source", "LEARNING-CONTENT");
+        notification.put("eventId", event.getEventId());
+        notification.put("eventType", event.getEventType());
+        notification.put("contentType", event.getContentType());
+        notification.put("contentId", event.getContentId());
+        notification.put("title", event.getTitle());
+        notification.put("description", event.getDescription());
+        notification.put("language", event.getLanguage());
+        notification.put("cecrLevel", event.getCecrLevel());
+        notification.put("authorId", event.getAuthorId());
+        notification.put("message", event.getMessage());
+        notification.put("publishedAt", event.getTimestamp());
         notification.put("receivedAt", Instant.now().toString());
         notifications.add(notification);
     }

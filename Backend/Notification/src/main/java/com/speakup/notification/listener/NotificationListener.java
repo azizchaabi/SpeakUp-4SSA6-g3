@@ -1,5 +1,6 @@
 package com.speakup.notification.listener;
 
+import com.speakup.notification.dto.LearningContentEvent;
 import com.speakup.notification.dto.SpeechAnalysisEvent;
 import com.speakup.notification.dto.ExamSubmittedEvent;
 import org.slf4j.Logger;
@@ -23,7 +24,7 @@ public class NotificationListener {
     private final List<Map<String, Object>> notifications =
             new CopyOnWriteArrayList<>();
 
-    // AI Speech Analysis - Consumer existant
+    // AI Speech Analysis
     @RabbitListener(queues = "${speakup.rabbitmq.queue:speech-analysis-queue}")
     public void handleSpeechAnalysisCompleted(SpeechAnalysisEvent event) {
 
@@ -38,6 +39,7 @@ public class NotificationListener {
 
         Map<String, Object> notification = new LinkedHashMap<>();
 
+        notification.put("source", "AI-SPEECH-ANALYSIS");
         notification.put("eventType", event.getEventType());
         notification.put("userId", event.getUserId());
         notification.put("sessionId", event.getSessionId());
@@ -49,7 +51,7 @@ public class NotificationListener {
         notifications.add(notification);
     }
 
-    // Exam Simulation - Nouveau Consumer
+    // Exam Simulation
     @RabbitListener(queues = "${speakup.rabbitmq.exam.queue:exam-submitted-queue}")
     public void handleExamSubmitted(ExamSubmittedEvent event) {
 
@@ -63,6 +65,7 @@ public class NotificationListener {
 
         Map<String, Object> notification = new LinkedHashMap<>();
 
+        notification.put("source", "EXAM-SIMULATION");
         notification.put("eventType", event.eventType());
         notification.put("examId", event.examId());
         notification.put("sessionId", event.sessionId());
@@ -75,6 +78,39 @@ public class NotificationListener {
         notifications.add(notification);
 
         log.info("[Notification] {}", event.message());
+    }
+
+    // Learning Content
+    @RabbitListener(queues = "${speakup.rabbitmq.learning-queue:learning-content-queue}")
+    public void handleLearningContentPublished(LearningContentEvent event) {
+
+        log.info(
+                "[RabbitMQ] Received learning event={} contentType={} contentId={} title='{}' level={} lang={}",
+                event.getEventType(),
+                event.getContentType(),
+                event.getContentId(),
+                event.getTitle(),
+                event.getCecrLevel(),
+                event.getLanguage()
+        );
+
+        Map<String, Object> notification = new LinkedHashMap<>();
+
+        notification.put("source", "LEARNING-CONTENT");
+        notification.put("eventId", event.getEventId());
+        notification.put("eventType", event.getEventType());
+        notification.put("contentType", event.getContentType());
+        notification.put("contentId", event.getContentId());
+        notification.put("title", event.getTitle());
+        notification.put("description", event.getDescription());
+        notification.put("language", event.getLanguage());
+        notification.put("cecrLevel", event.getCecrLevel());
+        notification.put("authorId", event.getAuthorId());
+        notification.put("message", event.getMessage());
+        notification.put("publishedAt", event.getTimestamp());
+        notification.put("receivedAt", Instant.now().toString());
+
+        notifications.add(notification);
     }
 
     public List<Map<String, Object>> getNotifications() {

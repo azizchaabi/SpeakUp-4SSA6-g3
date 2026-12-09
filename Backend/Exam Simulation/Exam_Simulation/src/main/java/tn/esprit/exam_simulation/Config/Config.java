@@ -14,15 +14,17 @@ import org.springframework.context.annotation.Configuration;
                 description = """
                         **Microservice : Exam Simulation**
 
-                        Ce service fait partie de la plateforme SpeakUp, dédiée à \
+                        Ce service fait partie de la plateforme SpeakUp, dédiée à
                         l'entraînement et à l'évaluation de l'expression orale.
 
                         Il est responsable de :
                         - la gestion des examens blancs, de leurs sections et de leurs questions
                         - le déroulement des passations (démarrer, répondre, soumettre)
                         - le chronométrage et l'expiration automatique des passations
+                        - la communication synchrone avec AI Speech Analysis via OpenFeign
+                        - la communication asynchrone avec Notification Service via RabbitMQ
 
-                        Technologies : Spring Boot, Spring Data JPA, MySQL.
+                        Technologies : Spring Boot, Eureka, OpenFeign, RabbitMQ.
                         """,
                 contact = @Contact(name = "Équipe SpeakUp")
         ),

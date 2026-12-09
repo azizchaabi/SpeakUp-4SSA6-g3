@@ -6,8 +6,8 @@ import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.core.TopicExchange;
 import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
 import org.springframework.amqp.support.converter.MessageConverter;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -31,13 +31,20 @@ public class RabbitMQConfig {
     @Value("${speakup.rabbitmq.exam.routing-key:exam.submitted}")
     private String examRoutingKey;
 
+    // Learning Content
+    @Value("${speakup.rabbitmq.learning-queue:learning-content-queue}")
+    private String learningQueueName;
+
+    @Value("${speakup.rabbitmq.learning-routing-key:learning.content.*.published}")
+    private String learningRoutingKey;
+
     // Exchange commun
     @Bean
     public TopicExchange speakupEventsExchange() {
         return new TopicExchange(exchangeName, true, false);
     }
 
-    // Queue existante - AI Speech Analysis
+    // Queue - AI Speech Analysis
     @Bean
     public Queue speechAnalysisQueue() {
         return new Queue(queueName, true);
@@ -53,7 +60,7 @@ public class RabbitMQConfig {
                 .with(routingKey);
     }
 
-    // Nouvelle Queue - Exam Simulation
+    // Queue - Exam Simulation
     @Bean
     public Queue examSubmittedQueue() {
         return new Queue(examQueueName, true);
@@ -67,6 +74,22 @@ public class RabbitMQConfig {
         return BindingBuilder.bind(examSubmittedQueue)
                 .to(speakupEventsExchange)
                 .with(examRoutingKey);
+    }
+
+    // Queue - Learning Content
+    @Bean
+    public Queue learningContentQueue() {
+        return new Queue(learningQueueName, true);
+    }
+
+    @Bean
+    public Binding learningContentBinding(
+            @Qualifier("learningContentQueue") Queue learningContentQueue,
+            TopicExchange speakupEventsExchange) {
+
+        return BindingBuilder.bind(learningContentQueue)
+                .to(speakupEventsExchange)
+                .with(learningRoutingKey);
     }
 
     // Conversion JSON

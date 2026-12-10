@@ -17,23 +17,34 @@ public class RabbitMQConfig {
     @Value("${speakup.rabbitmq.exchange:speakup.events}")
     private String exchangeName;
 
+    // AI Speech Analysis
     @Value("${speakup.rabbitmq.queue:speech-analysis-queue}")
     private String queueName;
 
     @Value("${speakup.rabbitmq.routing-key:speech.analysis.completed}")
     private String routingKey;
 
+    // Exam Simulation
+    @Value("${speakup.rabbitmq.exam.queue:exam-submitted-queue}")
+    private String examQueueName;
+
+    @Value("${speakup.rabbitmq.exam.routing-key:exam.submitted}")
+    private String examRoutingKey;
+
+    // Learning Content
     @Value("${speakup.rabbitmq.learning-queue:learning-content-queue}")
     private String learningQueueName;
 
     @Value("${speakup.rabbitmq.learning-routing-key:learning.content.*.published}")
     private String learningRoutingKey;
 
+    // Exchange commun
     @Bean
     public TopicExchange speakupEventsExchange() {
         return new TopicExchange(exchangeName, true, false);
     }
 
+    // Queue - AI Speech Analysis
     @Bean
     public Queue speechAnalysisQueue() {
         return new Queue(queueName, true);
@@ -42,13 +53,30 @@ public class RabbitMQConfig {
     @Bean
     public Binding speechAnalysisBinding(
             @Qualifier("speechAnalysisQueue") Queue speechAnalysisQueue,
-            TopicExchange speakupEventsExchange
-    ) {
+            TopicExchange speakupEventsExchange) {
+
         return BindingBuilder.bind(speechAnalysisQueue)
                 .to(speakupEventsExchange)
                 .with(routingKey);
     }
 
+    // Queue - Exam Simulation
+    @Bean
+    public Queue examSubmittedQueue() {
+        return new Queue(examQueueName, true);
+    }
+
+    @Bean
+    public Binding examSubmittedBinding(
+            @Qualifier("examSubmittedQueue") Queue examSubmittedQueue,
+            TopicExchange speakupEventsExchange) {
+
+        return BindingBuilder.bind(examSubmittedQueue)
+                .to(speakupEventsExchange)
+                .with(examRoutingKey);
+    }
+
+    // Queue - Learning Content
     @Bean
     public Queue learningContentQueue() {
         return new Queue(learningQueueName, true);
@@ -57,13 +85,14 @@ public class RabbitMQConfig {
     @Bean
     public Binding learningContentBinding(
             @Qualifier("learningContentQueue") Queue learningContentQueue,
-            TopicExchange speakupEventsExchange
-    ) {
+            TopicExchange speakupEventsExchange) {
+
         return BindingBuilder.bind(learningContentQueue)
                 .to(speakupEventsExchange)
                 .with(learningRoutingKey);
     }
 
+    // Conversion JSON
     @Bean
     public MessageConverter jsonMessageConverter() {
         return new JacksonJsonMessageConverter();

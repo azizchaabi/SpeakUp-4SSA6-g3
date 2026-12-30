@@ -1,5 +1,6 @@
 package tn.esprit.learning_content.controller;
 
+import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -58,9 +59,11 @@ public class CoursController {
     }
 
     @GetMapping
-    @Operation(summary = "Lister les cours", description = "Filtres optionnels par niveau CECRL, langue ou statut de publication.")
+    @RateLimiter(name = "coursApiLimiter")
+    @Operation(summary = "Lister les cours", description = "Filtres optionnels par niveau CECRL, langue ou statut de publication. Protégé par Resilience4j RateLimiter (5 requêtes / 10 secondes).")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Liste des cours retournée avec succès")
+            @ApiResponse(responseCode = "200", description = "Liste des cours retournée avec succès"),
+            @ApiResponse(responseCode = "429", description = "Trop de requêtes (limite Resilience4j dépassée : 5 requêtes / 10 secondes)")
     })
     public ResponseEntity<List<Cours>> listerCours(
             @RequestParam(required = false) NiveauCECRL niveau,

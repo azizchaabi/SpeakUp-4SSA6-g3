@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class PublishContentResponse {
+    private Long databaseId;
     private String status;
     private String exchange;
     private String routingKey;

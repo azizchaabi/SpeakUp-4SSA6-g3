@@ -1,0 +1,247 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: speakup-mysql
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - speakup-net
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: speakup-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - speakup-net
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    container_name: speakup-keycloak
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HTTP_PORT: 8180
+    ports:
+      - "8180:8180"
+    volumes:
+      - ./keycloak/speakup-realm.json:/opt/keycloak/data/import/speakup-realm.json:ro
+    networks:
+      - speakup-net
+
+  eureka-server:
+    build: ./Backend/EurekaServer
+    container_name: speakup-eureka
+    ports:
+      - "8761:8761"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'cat < /dev/null > /dev/tcp/localhost/8761'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks:
+      - speakup-net
+
+  gateway:
+    build: ./Backend/Gateway
+    container_name: speakup-gateway
+    ports:
+      - "8888:8888"
+    environment:
+      JAVA_TOOL_OPTIONS: "-Deureka.client.service-url.defaultZone=http://eureka-server:8761/eureka/"
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/speakup
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8180/realms/speakup/protocol/openid-connect/certs
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+    restart: on-failure
+    networks:
+      - speakup-net
+
+  exam-simulation:
+    build: ./Backend/Exam Simulation/Exam_Simulation
+    container_name: speakup-exam-simulation
+    ports:
+      - "8081:8081"
+    environment:
+      JAVA_TOOL_OPTIONS: "-Deureka.client.service-url.defaultZone=http://eureka-server:8761/eureka/"
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/Exam_Simulation_db?createDatabaseIfNotExist=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ""
+      SPRING_RABBITMQ_HOST: rabbitmq
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    restart: on-failure
+    networks:
+      - speakup-net
+
+  evaluation-feedback:
+    build: ./Backend/Evaluation & Feedback/Evaluation_Feedback
+    container_name: speakup-evaluation-feedback
+    ports:
+      - "8082:8082"
+    environment:
+      JAVA_TOOL_OPTIONS: "-Deureka.client.service-url.defaultZone=http://eureka-server:8761/eureka/"
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/evaluation_feedback_db?createDatabaseIfNotExist=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ""
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    restart: on-failure
+    networks:
+      - speakup-net
+
+  learning-content:
+    build: ./Backend/Learning Content/Learning_Content
+    container_name: speakup-learning-content
+    ports:
+      - "8083:8083"
+    environment:
+      JAVA_TOOL_OPTIONS: "-Deureka.client.service-url.defaultZone=http://eureka-server:8761/eureka/"
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/learning_content_db?createDatabaseIfNotExist=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ""
+      SPRING_RABBITMQ_HOST: rabbitmq
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    restart: on-failure
+    networks:
+      - speakup-net
+
+  progress-dashboard:
+    build: ./Backend/Progress & Dashboard/Progress_Dashboard
+    container_name: speakup-progress-dashboard
+    ports:
+      - "8084:8084"
+    environment:
+      JAVA_TOOL_OPTIONS: "-Deureka.client.service-url.defaultZone=http://eureka-server:8761/eureka/"
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/progress_dashboard_db?createDatabaseIfNotExist=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ""
+      SPRING_RABBITMQ_HOST: rabbitmq
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    restart: on-failure
+    networks:
+      - speakup-net
+
+  notification:
+    build: ./Backend/Notification
+    container_name: speakup-notification
+    ports:
+      - "8085:8085"
+    environment:
+      JAVA_TOOL_OPTIONS: "-Deureka.client.service-url.defaultZone=http://eureka-server:8761/eureka/"
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+      SPRING_RABBITMQ_HOST: rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    restart: on-failure
+    networks:
+      - speakup-net
+
+  oral-practice:
+    build: ./Backend/Oral Practice/Oral Practice
+    container_name: speakup-oral-practice
+    ports:
+      - "8079:8079"
+    environment:
+      JAVA_TOOL_OPTIONS: "-Deureka.client.service-url.defaultZone=http://eureka-server:8761/eureka/"
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/Oral_Practice_db?createDatabaseIfNotExist=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ""
+      SPRING_RABBITMQ_HOST: rabbitmq
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    restart: on-failure
+    networks:
+      - speakup-net
+
+  ai-speech-analysis:
+    build: ./Backend/AI Speech Analysis
+    container_name: speakup-ai-speech-analysis
+    ports:
+      - "8000:8000"
+    environment:
+      EUREKA_SERVER: http://eureka-server:8761/eureka
+      INSTANCE_HOST: ai-speech-analysis
+      HOST: 0.0.0.0
+      PORT: "8000"
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    restart: on-failure
+    networks:
+      - speakup-net
+
+  frontend:
+    build: ./Frontend
+    container_name: speakup-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - gateway
+      - keycloak
+    networks:
+      - speakup-net
+
+volumes:
+  mysql_data:
+
+networks:
+  speakup-net:
+    driver: bridge

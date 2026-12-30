@@ -48,7 +48,7 @@ public class NotificationListener {
         notification.put("overallScore", event.getOverallScore());
         notification.put("receivedAt", Instant.now().toString());
 
-        notifications.add(notification);
+        store(notification);
     }
 
     // Exam Simulation
@@ -75,7 +75,7 @@ public class NotificationListener {
         notification.put("timestamp", event.timestamp());
         notification.put("receivedAt", Instant.now().toString());
 
-        notifications.add(notification);
+        store(notification);
 
         log.info("[Notification] {}", event.message());
     }
@@ -110,10 +110,43 @@ public class NotificationListener {
         notification.put("publishedAt", event.getTimestamp());
         notification.put("receivedAt", Instant.now().toString());
 
-        notifications.add(notification);
+        store(notification);
     }
 
     public List<Map<String, Object>> getNotifications() {
         return Collections.unmodifiableList(notifications);
+    }
+
+    // ---- CRUD en memoire ----
+    private void store(Map<String, Object> notification) {
+        notification.putIfAbsent("id", java.util.UUID.randomUUID().toString());
+        notifications.add(notification);
+    }
+
+    public java.util.Optional<Map<String, Object>> findById(String id) {
+        return notifications.stream()
+                .filter(n -> id.equals(String.valueOf(n.get("id"))))
+                .findFirst();
+    }
+
+    public Map<String, Object> create(Map<String, Object> body) {
+        Map<String, Object> notification = new LinkedHashMap<>();
+        notification.put("id", java.util.UUID.randomUUID().toString());
+        body.forEach((k, v) -> { if (!"id".equals(k)) notification.put(k, v); });
+        notification.put("source", body.getOrDefault("source", "MANUAL"));
+        notification.put("receivedAt", Instant.now().toString());
+        notifications.add(notification);
+        return notification;
+    }
+
+    public java.util.Optional<Map<String, Object>> update(String id, Map<String, Object> body) {
+        return findById(id).map(n -> {
+            body.forEach((k, v) -> { if (!"id".equals(k)) n.put(k, v); });
+            return n;
+        });
+    }
+
+    public boolean delete(String id) {
+        return notifications.removeIf(n -> id.equals(String.valueOf(n.get("id"))));
     }
 }

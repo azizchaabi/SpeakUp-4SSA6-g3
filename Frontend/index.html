@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpeakUP - Back-office</title>
+<style>
+  :root {
+    --bg: #f5f7fb; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
+    --primary: #4f46e5; --primary-dark: #4338ca; --primary-soft: #eef2ff;
+    --side: #0f172a; --side-text: #cbd5e1; --ok: #16a34a; --ko: #dc2626; --warn: #d97706;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, "Segoe UI", system-ui, -apple-system, Arial, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+  .hidden { display: none !important; }
+  button { font-family: inherit; cursor: pointer; }
+
+  /* ---------- Login ---------- */
+  #login { min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; }
+  .login-hero { background: linear-gradient(135deg, #312e81, #4f46e5 55%, #7c3aed); color: #fff; padding: 60px; display: flex; flex-direction: column; justify-content: center; }
+  .login-hero h1 { font-size: 40px; margin: 0 0 12px; letter-spacing: -1px; }
+  .login-hero p { font-size: 17px; opacity: .85; max-width: 420px; line-height: 1.5; }
+  .chips { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips span { background: rgba(255,255,255,.16); padding: 6px 12px; border-radius: 999px; font-size: 12.5px; }
+  .login-panel { display: flex; align-items: center; justify-content: center; padding: 30px; background: var(--card); }
+  .login-box { width: 100%; max-width: 360px; }
+  .login-box h2 { margin: 0 0 4px; font-size: 24px; }
+  .login-box .sub { color: var(--muted); margin-bottom: 22px; }
+  label { display: block; font-size: 12.5px; font-weight: 600; margin: 14px 0 5px; color: #334155; }
+  input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; color: var(--text); }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary-soft); border-color: var(--primary); }
+  .btn { background: var(--primary); color: #fff; border: 0; border-radius: 8px; padding: 10px 16px; font-weight: 600; transition: .15s; }
+  .btn:hover { background: var(--primary-dark); }
+  .btn.block { width: 100%; margin-top: 20px; padding: 12px; }
+  .btn.ghost { background: transparent; color: var(--primary); border: 1px solid var(--border); }
+  .btn.ghost:hover { background: var(--primary-soft); }
+  .btn.danger { background: #fee2e2; color: var(--ko); }
+  .btn.danger:hover { background: #fecaca; }
+  .btn.sm { padding: 5px 10px; font-size: 12.5px; }
+  details { margin-top: 18px; color: var(--muted); }
+  details summary { cursor: pointer; font-size: 12.5px; }
+  .err { color: var(--ko); font-size: 13px; margin-top: 12px; min-height: 18px; }
+  .demo-accounts { margin-top: 18px; font-size: 12.5px; color: var(--muted); }
+  .demo-accounts a { color: var(--primary); cursor: pointer; text-decoration: none; margin-right: 10px; font-weight: 600; }
+
+  /* ---------- App ---------- */
+  #app { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
+  aside { background: var(--side); color: var(--side-text); padding: 20px 14px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; }
+  .brand { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: 18px; padding: 4px 10px 22px; }
+  .brand .logo { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, #6366f1, #a855f7); display: grid; place-items: center; }
+  nav .group { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #64748b; padding: 14px 12px 6px; }
+  nav a { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 8px; color: var(--side-text); cursor: pointer; margin-bottom: 2px; }
+  nav a:hover { background: #1e293b; color: #fff; }
+  nav a.active { background: var(--primary); color: #fff; }
+  .side-foot { margin-top: auto; font-size: 12px; color: #64748b; padding: 10px; }
+  .main { display: flex; flex-direction: column; min-width: 0; }
+  .topbar { background: var(--card); border-bottom: 1px solid var(--border); padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 5; }
+  .topbar h2 { margin: 0; font-size: 18px; }
+  .user { display: flex; align-items: center; gap: 12px; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; font-weight: 700; text-transform: uppercase; }
+  .user .meta { line-height: 1.2; } .user .meta small { color: var(--muted); }
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: var(--primary-soft); color: var(--primary); margin-right: 4px; }
+  .badge.green { background: #dcfce7; color: var(--ok); } .badge.red { background: #fee2e2; color: var(--ko); } .badge.gray { background: #f1f5f9; color: var(--muted); }
+  #view { padding: 28px; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; margin-bottom: 22px; }
+  .stat { cursor: pointer; transition: .15s; } .stat:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(15,23,42,.08); }
+  .stat .ico { font-size: 22px; } .stat .num { font-size: 30px; font-weight: 700; margin: 6px 0 2px; } .stat .lbl { color: var(--muted); }
+  .page-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .page-head h3 { margin: 0; font-size: 20px; } .page-head p { margin: 2px 0 0; color: var(--muted); }
+  .tools { display: flex; gap: 10px; } .tools input { width: 240px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--border); background: #f8fafc; }
+  td { padding: 11px 12px; border-bottom: 1px solid #f1f5f9; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  tr:hover td { background: #fafbff; }
+  td.actions { text-align: right; white-space: nowrap; }
+  .table-wrap { overflow-x: auto; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 0; }
+
+  /* modal */
+  .overlay { position: fixed; inset: 0; background: rgba(15,23,42,.5); display: grid; place-items: center; z-index: 20; padding: 20px; }
+  .modal { background: #fff; border-radius: 14px; width: 100%; max-width: 560px; max-height: 90vh; overflow: auto; padding: 24px; }
+  .modal h3 { margin: 0 0 4px; font-size: 18px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .form-grid .full { grid-column: 1 / -1; }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+
+  /* toasts */
+  #toasts { position: fixed; right: 20px; bottom: 20px; display: flex; flex-direction: column; gap: 10px; z-index: 50; }
+  .toast { background: #0f172a; color: #fff; padding: 12px 16px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.25); border-left: 4px solid var(--ok); min-width: 240px; }
+  .toast.ko { border-left-color: var(--ko); }
+  pre { background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 10px; overflow: auto; max-height: 360px; font-size: 12.5px; white-space: pre-wrap; margin: 14px 0 0; }
+  .spinner { color: var(--muted); padding: 30px; text-align: center; }
+
+  @media (max-width: 860px) {
+    #login { grid-template-columns: 1fr; } .login-hero { display: none; }
+    #app { grid-template-columns: 1fr; } aside { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== LOGIN ===================== -->
+<div id="login">
+  <div class="login-hero">
+    <h1>SpeakUP</h1>
+    <p>Plateforme d'apprentissage des langues : cours, simulations d'examens, pratique orale et analyse par IA.</p>
+    <div class="chips">
+      <span>Spring Cloud Gateway</span><span>Eureka</span><span>Keycloak</span><span>RabbitMQ</span><span>OpenFeign</span><span>FastAPI</span>
+    </div>
+  </div>
+  <div class="login-panel">
+    <div class="login-box">
+      <h2>Connexion</h2>
+      <div class="sub">Authentification via Keycloak</div>
+      <label>Utilisateur</label><input id="username" value="student1" autocomplete="username">
+      <label>Mot de passe</label><input id="password" type="password" value="student123" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+      <button class="btn block" onclick="login()">Se connecter</button>
+      <button class="btn ghost block" style="margin-top:10px" onclick="callPublic()">Tester l'acces sans token (401)</button>
+      <div id="loginMsg" class="err"></div>
+      <div class="demo-accounts">Comptes de demo :
+        <a onclick="fill('student1','student123')">student</a>
+        <a onclick="fill('teacher1','teacher123')">teacher</a>
+        <a onclick="fill('admin1','admin123')">admin</a>
+      </div>
+      <details>
+        <summary>Parametres de connexion</summary>
+        <label>Keycloak</label><input id="kcUrl" value="http://localhost:8180">
+        <label>API Gateway</label><input id="gwUrl" value="http://localhost:8888">
+      </details>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== APP ===================== -->
+<div id="app" class="hidden">
+  <aside>
+    <div class="brand"><div class="logo">S</div> SpeakUP</div>
+    <nav id="nav"></nav>
+    <div class="side-foot">API Gateway &middot; JWT Keycloak</div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <h2 id="pageTitle">Tableau de bord</h2>
+      <div class="user">
+        <div class="meta"><div id="uName" style="font-weight:600"></div><small id="uRoles"></small></div>
+        <div class="avatar" id="uAvatar"></div>
+        <button class="btn ghost sm" onclick="logout()">Deconnexion</button>
+      </div>
+    </div>
+    <div id="view"></div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+/* ============ Configuration des ressources ============ */
+const RES = {
+  feedbacks: { label: "Feedbacks", icon: "💬", service: "Evaluation & Feedback", path: "/api/feedbacks", idKey: "id",
+    desc: "Evaluations et retours personnalises",
+    sample: { userId: "student1", sessionId: "s1", evaluationType: "ORAL", score: 85, comment: "Bonne prononciation" },
+    enums: { evaluationType: ["ORAL", "EXAM", "EXERCISE"] } },
+  sessions: { label: "Sessions orales", icon: "🎤", service: "Oral Practice", path: "/oral/api/sessions", idKey: "sessionId",
+    desc: "Historique des sessions de pratique orale",
+    sample: { userId: "student1", language: "FR", pronunciationScore: 80, fluencyScore: 75, intonationScore: 70, overallScore: 75, feedback: "Bien", isSimulated: false },
+    enums: { language: ["FR", "EN"] } },
+  exams: { label: "Examens", icon: "📝", service: "Exam Simulation", path: "/api/exams", idKey: "id",
+    desc: "Simulations d'examens",
+    sample: { title: "Examen B1 Francais", language: "FR", level: "B1", durationMinutes: 60, status: "DRAFT" },
+    enums: { language: ["FR", "EN"], level: ["A1", "A2", "B1", "B2", "C1", "C2"], status: ["DRAFT", "PUBLISHED", "CLOSED"] } },
+  cours: { label: "Cours", icon: "📚", service: "Learning Content", path: "/api/cours", idKey: "id",
+    desc: "Catalogue de cours",
+    sample: { titre: "Cours de grammaire", description: "Les bases", niveauCECRL: "B1", langue: "FR", duree: 120, estPublie: false, authorId: "trainer-01" },
+    enums: { niveauCECRL: ["B1", "B2", "C1", "C2"], langue: ["FR", "EN"] } },
+  goals: { label: "Objectifs", icon: "🎯", service: "Progress & Dashboard", path: "/api/goals", idKey: "id",
+    desc: "Objectifs d'apprentissage",
+    sample: { learnerId: "learner-01", targetLevel: "C1", targetScore: 85, deadline: "2027-06-30", status: "IN_PROGRESS" },
+    enums: { targetLevel: ["B1", "B2", "C1", "C2"], status: ["IN_PROGRESS", "ACHIEVED", "EXPIRED"] }, dates: ["deadline"] },
+  notifications: { label: "Notifications", icon: "🔔", service: "Notification", path: "/api/notifications", idKey: "id",
+    desc: "Evenements recus via RabbitMQ",
+    sample: { source: "MANUAL", message: "Notification de test", userId: "student1" }, enums: {} }
+};
+
+let token = null;
+let current = "dashboard";
+let rows = [];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const gw = () => $("gwUrl").value.replace(/\/$/, "");
+
+/* ============ Auth ============ */
+function fill(u, p) { $("username").value = u; $("password").value = p; }
+
+async function login() {
+  $("loginMsg").textContent = "";
+  const form = new URLSearchParams({ grant_type: "password", client_id: "speakup-frontend", username: $("username").value, password: $("password").value });
+  try {
+    const res = await fetch($("kcUrl").value + "/realms/speakup/protocol/openid-connect/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: form });
+    const data = await res.json();
+    if (!res.ok) { $("loginMsg").textContent = "Echec : " + (data.error_description || data.error); return; }
+    token = data.access_token;
+    const p = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    const roles = (p.realm_access?.roles || []).filter(r => ["student", "teacher", "admin"].includes(r));
+    $("uName").textContent = p.preferred_username;
+    $("uRoles").textContent = roles.join(", ") || "-";
+    $("uAvatar").textContent = p.preferred_username.slice(0, 2);
+    $("login").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    buildNav();
+    go("dashboard");
+  } catch (e) { $("loginMsg").textContent = "Keycloak injoignable : " + e.message; }
+}
+
+function logout() {
+  token = null;
+  $("app").classList.add("hidden");
+  $("login").classList.remove("hidden");
+}
+
+async function callPublic() {
+  try {
+    const res = await fetch(gw() + "/api/exams");
+    $("loginMsg").style.color = res.status === 401 ? "var(--ok)" : "var(--ko)";
+    $("loginMsg").textContent = "Sans token : HTTP " + res.status + (res.status === 401 ? " - acces refuse, securite OK" : "");
+  } catch (e) { $("loginMsg").style.color = "var(--ko)"; $("loginMsg").textContent = "Gateway injoignable : " + e.message; }
+}
+
+/* ============ API ============ */
+async function api(method, path, body) {
+  const opts = { method, headers: { Authorization: "Bearer " + token } };
+  if (body !== undefined) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
+  const res = await fetch(gw() + path, opts);
+  const text = await res.text();
+  let data = text; try { data = JSON.parse(text); } catch (_) {}
+  if (res.status === 401) { toast("Session expiree, reconnectez-vous", false); logout(); }
+  return { ok: res.ok, status: res.status, data };
+}
+
+function toast(msg, ok = true) {
+  const t = document.createElement("div");
+  t.className = "toast" + (ok ? "" : " ko");
+  t.textContent = msg;
+  $("toasts").appendChild(t);
+  setTimeout(() => t.remove(), 3800);
+}
+
+/* ============ Navigation ============ */
+function buildNav() {
+  let h = `<a data-k="dashboard" onclick="go('dashboard')">🏠 Tableau de bord</a><div class="group">Donnees</div>`;
+  for (const [k, r] of Object.entries(RES)) h += `<a data-k="${k}" onclick="go('${k}')">${r.icon} ${r.label}</a>`;
+  h += `<div class="group">IA</div><a data-k="speech" onclick="go('speech')">🧠 Analyse orale</a>`;
+  $("nav").innerHTML = h;
+}
+
+function go(k) {
+  current = k;
+  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("active", a.dataset.k === k));
+  $("pageTitle").textContent = k === "dashboard" ? "Tableau de bord" : k === "speech" ? "Analyse orale (IA)" : RES[k].label;
+  if (k === "dashboard") renderDashboard();
+  else if (k === "speech") renderSpeech();
+  else renderResource();
+}
+
+/* ============ Dashboard ============ */
+async function renderDashboard() {
+  $("view").innerHTML = `<div class="grid">${Object.entries(RES).map(([k, r]) => `
+    <div class="card stat" onclick="go('${k}')"><div class="ico">${r.icon}</div><div class="num" id="n-${k}">…</div>
+    <div class="lbl">${r.label}</div><div style="margin-top:8px" id="s-${k}"><span class="badge gray">${esc(r.service)}</span></div></div>`).join("")}</div>
+    <div class="card"><b>Architecture</b><p style="color:var(--muted);margin:6px 0 0">Chaque carte interroge un microservice via l'API Gateway (JWT Keycloak). Un badge vert indique que le service repond.</p></div>`;
+  for (const [k, r] of Object.entries(RES)) {
+    try {
+      const res = await api("GET", r.path);
+      const list = asList(res.data);
+      $("n-" + k).textContent = res.ok ? list.length : "-";
+      $("s-" + k).innerHTML = `<span class="badge ${res.ok ? "green" : "red"}">${esc(r.service)} · ${res.ok ? "UP" : "HTTP " + res.status}</span>`;
+    } catch (e) {
+      $("n-" + k).textContent = "-";
+      $("s-" + k).innerHTML = `<span class="badge red">${esc(r.service)} · injoignable</span>`;
+    }
+  }
+}
+
+/* ============ CRUD ============ */
+function asList(d) {
+  if (Array.isArray(d)) return d;
+  if (d && Array.isArray(d.content)) return d.content;
+  return [];
+}
+
+async function renderResource() {
+  const r = RES[current];
+  $("view").innerHTML = `
+    <div class="page-head">
+      <div><h3>${r.icon} ${r.label}</h3><p>${esc(r.desc)} &middot; <span class="badge gray">${esc(r.service)}</span></p></div>
+      <div class="tools"><input id="search" placeholder="Rechercher..." oninput="drawTable()"><button class="btn ghost" onclick="loadRows()">Actualiser</button><button class="btn" onclick="openForm()">+ Nouveau</button></div>
+    </div>
+    <div class="card"><div id="tableBox" class="table-wrap"><div class="spinner">Chargement...</div></div></div>`;
+  loadRows();
+}
+
+async function loadRows() {
+  const r = RES[current];
+  try {
+    const res = await api("GET", r.path);
+    if (!res.ok) { $("tableBox").innerHTML = `<div class="empty">Erreur HTTP ${res.status}<pre>${esc(typeof res.data === "string" ? res.data : JSON.stringify(res.data, null, 2))}</pre></div>`; return; }
+    rows = asList(res.data);
+    drawTable();
+  } catch (e) { $("tableBox") && ($("tableBox").innerHTML = `<div class="empty">Service injoignable ou erreur CORS<br><small>${esc(e.message)}</small></div>`); }
+}
+
+function drawTable() {
+  const r = RES[current];
+  const q = ($("search")?.value || "").toLowerCase();
+  const data = rows.filter(x => !q || JSON.stringify(x).toLowerCase().includes(q));
+  if (!data.length) { $("tableBox").innerHTML = `<div class="empty">Aucune donnee${q ? " pour cette recherche" : ""}.</div>`; return; }
+  const keys = [...new Set(data.flatMap(x => Object.keys(x)))].filter(k => typeof (data.find(x => x[k] != null) || {})[k] !== "object").slice(0, 7);
+  $("tableBox").innerHTML = `<table><thead><tr>${keys.map(k => `<th>${esc(k)}</th>`).join("")}<th></th></tr></thead><tbody>${data.map(x => `
+    <tr>${keys.map(k => `<td title="${esc(x[k])}">${cell(x[k])}</td>`).join("")}
+    <td class="actions"><button class="btn ghost sm" onclick="openForm('${esc(x[r.idKey])}')">Modifier</button> <button class="btn danger sm" onclick="del('${esc(x[r.idKey])}')">Supprimer</button></td></tr>`).join("")}</tbody></table>`;
+}
+
+function cell(v) {
+  if (v === true) return `<span class="badge green">oui</span>`;
+  if (v === false) return `<span class="badge gray">non</span>`;
+  if (v === null || v === undefined) return `<span style="color:#cbd5e1">—</span>`;
+  return esc(v);
+}
+
+function openForm(id) {
+  const r = RES[current];
+  const existing = id ? rows.find(x => String(x[r.idKey]) === String(id)) : null;
+  const src = existing || r.sample;
+  const fields = Object.keys(r.sample).map(k => {
+    const val = existing ? existing[k] : r.sample[k];
+    const t = typeof r.sample[k];
+    let input;
+    if (r.enums[k]) input = `<select name="${k}">${r.enums[k].map(o => `<option ${String(val) === o ? "selected" : ""}>${o}</option>`).join("")}</select>`;
+    else if (t === "boolean") input = `<select name="${k}" data-t="bool"><option value="true" ${val === true ? "selected" : ""}>oui</option><option value="false" ${val !== true ? "selected" : ""}>non</option></select>`;
+    else if (t === "number") input = `<input name="${k}" data-t="num" type="number" step="any" value="${esc(val ?? "")}">`;
+    else if (r.dates?.includes(k)) input = `<input name="${k}" type="date" value="${esc(val ?? "")}">`;
+    else input = `<input name="${k}" value="${esc(val ?? "")}">`;
+    const full = k === "description" || k === "comment" || k === "feedback" || k === "message" ? "full" : "";
+    return `<div class="${full}"><label>${k}</label>${input}</div>`;
+  }).join("");
+  const ov = document.createElement("div");
+  ov.className = "overlay"; ov.id = "modal";
+  ov.innerHTML = `<div class="modal"><h3>${existing ? "Modifier" : "Nouveau"} - ${r.label}</h3>
+    <div style="color:var(--muted)">${existing ? "ID : " + esc(id) : "Remplissez les champs puis enregistrez."}</div>
+    <form id="f" onsubmit="event.preventDefault();save('${id ? esc(id) : ""}')"><div class="form-grid">${fields}</div>
+    <div class="modal-foot"><button type="button" class="btn ghost" onclick="closeModal()">Annuler</button><button class="btn">Enregistrer</button></div></form></div>`;
+  ov.addEventListener("mousedown", e => { if (e.target === ov) closeModal(); });
+  document.body.appendChild(ov);
+}
+function closeModal() { $("modal")?.remove(); }
+
+async function save(id) {
+  const r = RES[current];
+  const body = {};
+  new FormData($("f")).forEach((v, k) => {
+    const el = $("f").elements[k];
+    if (el.dataset.t === "bool") body[k] = v === "true";
+    else if (el.dataset.t === "num") body[k] = v === "" ? null : Number(v);
+    else body[k] = v === "" ? null : v;
+  });
+  try {
+    const res = id ? await api("PUT", r.path + "/" + encodeURIComponent(id), body) : await api("POST", r.path, body);
+    if (res.ok) { toast(id ? "Modifie avec succes" : "Cree avec succes"); closeModal(); loadRows(); }
+    else toast("Erreur " + res.status + " : " + (res.data?.message || res.data?.error || JSON.stringify(res.data)).toString().slice(0, 160), false);
+  } catch (e) { toast("Erreur reseau : " + e.message, false); }
+}
+
+async function del(id) {
+  if (!confirm("Supprimer l'element " + id + " ?")) return;
+  const r = RES[current];
+  try {
+    const res = await api("DELETE", r.path + "/" + encodeURIComponent(id));
+    if (res.ok) { toast("Supprime"); loadRows(); } else toast("Erreur " + res.status, false);
+  } catch (e) { toast("Erreur reseau : " + e.message, false); }
+}
+
+/* ============ Analyse orale ============ */
+function renderSpeech() {
+  $("view").innerHTML = `<div class="card" style="max-width:720px">
+    <h3 style="margin-top:0">🧠 Analyse orale</h3>
+    <p style="color:var(--muted)">Oral Practice appelle AI Speech Analysis (REST + Eureka), enregistre la session et publie un evenement RabbitMQ vers Notification.</p>
+    <div class="form-grid"><div><label>Utilisateur</label><input id="spUser" value="student1"></div>
+    <div><label>Langue</label><select id="spLang"><option>FR</option><option>EN</option></select></div>
+    <div class="full"><label>Texte prononce</label><textarea id="spText" rows="3">Bonjour, je suis ravi de participer a cette seance d'entrainement oral.</textarea></div></div>
+    <button class="btn" style="margin-top:16px" onclick="analyze()">Lancer l'analyse</button>
+    <div id="spOut"></div></div>`;
+}
+
+async function analyze() {
+  $("spOut").innerHTML = `<div class="spinner">Analyse en cours...</div>`;
+  try {
+    const res = await api("POST", "/oral/api/recordings/analyze", { userId: $("spUser").value, language: $("spLang").value, text: $("spText").value });
+    if (!res.ok) { $("spOut").innerHTML = `<pre>HTTP ${res.status}\n${esc(JSON.stringify(res.data, null, 2))}</pre>`; return; }
+    const d = res.data;
+    const bar = (l, v) => v == null ? "" : `<div style="margin-top:10px"><div style="display:flex;justify-content:space-between"><span>${l}</span><b>${v}</b></div><div style="background:#e2e8f0;border-radius:6px;height:8px"><div style="width:${Math.min(100, v)}%;background:var(--primary);height:8px;border-radius:6px"></div></div></div>`;
+    $("spOut").innerHTML = `<div style="margin-top:18px">${bar("Prononciation", d.pronunciationScore)}${bar("Fluidite", d.fluencyScore)}${bar("Intonation", d.intonationScore)}${bar("Score global", d.overallScore)}
+      <p><b>Feedback :</b> ${esc(d.feedback)}</p></div><details><summary>Reponse JSON</summary><pre>${esc(JSON.stringify(d, null, 2))}</pre></details>`;
+  } catch (e) { $("spOut").innerHTML = `<pre>Erreur reseau : ${esc(e.message)}</pre>`; }
+}
+</script>
+</body>
+</html>

@@ -14,6 +14,9 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class RabbitMQConfig {
 
+    // Oral Practice
+    public static final String ORAL_PRACTICE_QUEUE = "oralPracticeQueue";
+
     @Value("${speakup.rabbitmq.exchange:speakup.events}")
     private String exchangeName;
 
@@ -90,6 +93,12 @@ public class RabbitMQConfig {
         return BindingBuilder.bind(learningContentQueue)
                 .to(speakupEventsExchange)
                 .with(learningRoutingKey);
+    }
+
+    // Queue - Oral Practice
+    @Bean
+    public Queue oralPracticeQueue() {
+        return new Queue(ORAL_PRACTICE_QUEUE, true);
     }
 
     // Conversion JSON

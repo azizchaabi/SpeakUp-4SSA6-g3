@@ -1,6 +1,9 @@
 package tn.esprit.learning_content.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -36,24 +39,39 @@ public class LearningContentController {
 
     @PostMapping("/courses/publish")
     @Operation(summary = "Créer et publier un nouveau cours", description = "Sauvegarde le cours dans MySQL puis envoie un événement asynchrone COURSE_PUBLISHED vers RabbitMQ.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Cours sauvegardé en MySQL et événement COURSE_PUBLISHED envoyé"),
+            @ApiResponse(responseCode = "400", description = "Données invalides (titre obligatoire manquant)")
+    })
     public ResponseEntity<PublishContentResponse> publishCourse(@Valid @RequestBody PublishContentRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(learningContentService.publishCourse(request));
     }
 
     @PostMapping("/exercises/publish")
     @Operation(summary = "Créer et publier un nouvel exercice", description = "Sauvegarde l'exercice dans MySQL puis envoie un événement asynchrone EXERCISE_PUBLISHED vers RabbitMQ.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Exercice sauvegardé en MySQL et événement EXERCISE_PUBLISHED envoyé"),
+            @ApiResponse(responseCode = "400", description = "Données invalides (titre obligatoire manquant)")
+    })
     public ResponseEntity<PublishContentResponse> publishExercise(@Valid @RequestBody PublishContentRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(learningContentService.publishExercise(request));
     }
 
     @PostMapping("/exams/publish")
     @Operation(summary = "Créer et publier un nouvel examen", description = "Sauvegarde l'examen dans MySQL puis envoie un événement asynchrone EXAM_PUBLISHED vers RabbitMQ.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Examen sauvegardé en MySQL et événement EXAM_PUBLISHED envoyé"),
+            @ApiResponse(responseCode = "400", description = "Données invalides (titre obligatoire manquant)")
+    })
     public ResponseEntity<PublishContentResponse> publishExam(@Valid @RequestBody PublishContentRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(learningContentService.publishExam(request));
     }
 
     @GetMapping
     @Operation(summary = "Lister les contenus pédagogiques sauvegardés", description = "Filtres optionnels par contentType (COURSE, EXERCISE, EXAM) et cecrLevel (B1, B2, C1, C2).")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Liste des contenus pédagogiques retournée")
+    })
     public ResponseEntity<List<LearningContentItem>> getAllContents(
             @RequestParam(required = false) String contentType,
             @RequestParam(required = false) String cecrLevel
@@ -63,12 +81,21 @@ public class LearningContentController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Récupérer un contenu pédagogique par ID")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Contenu pédagogique trouvé"),
+            @ApiResponse(responseCode = "404", description = "Contenu pédagogique introuvable")
+    })
     public ResponseEntity<LearningContentItem> getContentById(@PathVariable Long id) {
         return ResponseEntity.ok(learningContentService.getContentById(id));
     }
 
     @PutMapping("/{id}")
     @Operation(summary = "Modifier un contenu pédagogique existant")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Contenu pédagogique modifié avec succès"),
+            @ApiResponse(responseCode = "400", description = "Données invalides (titre obligatoire manquant)"),
+            @ApiResponse(responseCode = "404", description = "Contenu pédagogique introuvable")
+    })
     public ResponseEntity<LearningContentItem> updateContent(
             @PathVariable Long id,
             @Valid @RequestBody PublishContentRequest request
@@ -78,6 +105,10 @@ public class LearningContentController {
 
     @DeleteMapping("/{id}")
     @Operation(summary = "Supprimer un contenu pédagogique")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Contenu pédagogique supprimé avec succès", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Contenu pédagogique introuvable")
+    })
     public ResponseEntity<Void> deleteContent(@PathVariable Long id) {
         learningContentService.deleteContent(id);
         return ResponseEntity.noContent().build();

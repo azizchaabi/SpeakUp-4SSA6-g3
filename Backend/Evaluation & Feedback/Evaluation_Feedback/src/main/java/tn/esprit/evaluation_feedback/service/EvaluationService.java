@@ -1,5 +1,7 @@
 package tn.esprit.evaluation_feedback.service;
 
+import tn.esprit.evaluation_feedback.dto.SpeechAnalysisEvent;
+import tn.esprit.evaluation_feedback.messaging.EvaluationProducer;
 import tn.esprit.evaluation_feedback.client.OralPracticeClient;
 import tn.esprit.evaluation_feedback.dto.EvaluationDetails;
 import tn.esprit.evaluation_feedback.dto.EvaluationRequest;
@@ -19,6 +21,7 @@ import java.util.List;
 public class EvaluationService {
     private final EvaluationRepository repository;
     private final OralPracticeClient oralPractice;
+    private final EvaluationProducer producer;
 
     public EvaluationResponse create(EvaluationRequest request) {
         // Règle 1 : un enregistrement n'a qu'une seule évaluation
@@ -69,7 +72,21 @@ public class EvaluationService {
             throw new BusinessException("Seule une évaluation terminée peut être validée");
         }
         evaluation.setStatus(EvaluationStatus.VALIDATED);
+        producer.send("Évaluation validée pour " + evaluation.getLearnerId()
+                + " : niveau " + evaluation.getEstimatedLevel());
         return EvaluationResponse.from(evaluation);
+    }
+
+    // Évaluation créée automatiquement à partir d'un message RabbitMQ
+    public void createFromAnalysis(SpeechAnalysisEvent event) {
+        // Idempotence : un message reçu deux fois ne crée pas de doublon
+        if (repository.existsByRecordingId(event.recordingId())) {
+            return;
+        }
+        Evaluation evaluation = new Evaluation();
+        apply(evaluation, new EvaluationRequest(event.recordingId(), event.userId(),
+                Language.valueOf(event.language().toUpperCase()), null, null, event.overallScore()));
+        repository.save(evaluation);
     }
 
     public void delete(Long id) {

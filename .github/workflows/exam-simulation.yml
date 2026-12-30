@@ -1,0 +1,79 @@
+name: Exam Simulation CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Java 17 / Maven verify
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: Exam_Simulation_db
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+      rabbitmq:
+        image: rabbitmq:3.13-management
+        ports:
+          - 5672:5672
+        options: >-
+          --health-cmd="rabbitmq-diagnostics -q ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/Exam_Simulation_db
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_RABBITMQ_HOST: 127.0.0.1
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: guest
+      SPRING_RABBITMQ_PASSWORD: guest
+      EUREKA_CLIENT_ENABLED: "false"
+
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Configurer Java 17 et le cache Maven
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-dependency-path: Backend/Exam Simulation/Exam_Simulation/pom.xml
+
+      - name: Rendre le wrapper Maven exécutable
+        working-directory: Backend/Exam Simulation/Exam_Simulation
+        run: chmod +x ./mvnw
+
+      - name: Compiler et lancer tous les tests
+        working-directory: Backend/Exam Simulation/Exam_Simulation
+        run: ./mvnw --batch-mode --no-transfer-progress verify
+
+      - name: Configurer Docker Buildx
+        if: hashFiles('Backend/Exam Simulation/Exam_Simulation/Dockerfile') != ''
+        uses: docker/setup-buildx-action@v3
+
+      - name: Construire l'image Docker (si un Dockerfile est présent)
+        if: hashFiles('Backend/Exam Simulation/Exam_Simulation/Dockerfile') != ''
+        uses: docker/build-push-action@v6
+        with:
+          context: Backend/Exam Simulation/Exam_Simulation
+          file: Backend/Exam Simulation/Exam_Simulation/Dockerfile
+          push: false

@@ -440,7 +440,7 @@ function renderSpeech() {
     <h3 style="margin-top:0">🧠 Analyse orale IA</h3>
     <p style="color:var(--muted)"><b>Oral Practice</b> (:8079) appelle <b>AI Speech Analysis</b> (FastAPI :8000) via REST + Eureka, sauvegarde la session en MySQL et publie un evenement RabbitMQ vers <b>Notification</b> (:8085).</p>
     <div class="form-grid"><div><label>Utilisateur</label><input id="spUser" value="student1"></div>
-    <div><label>Langue</label><select id="spLang"><option>FR</option><option>EN</option></select></div>
+    <div><label>Langue</label><select id="spLang"><option value="fr">FR</option><option value="en">EN</option></select></div>
     <div class="full"><label>Texte prononce</label><textarea id="spText" rows="3">Bonjour, je suis ravi de participer a cette seance d'entrainement oral.</textarea></div></div>
     <button class="btn" style="margin-top:16px" onclick="analyze()">Lancer l'analyse</button>
     <div id="spOut"></div></div>`;

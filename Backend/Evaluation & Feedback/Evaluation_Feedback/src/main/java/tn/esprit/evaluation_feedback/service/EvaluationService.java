@@ -1,5 +1,7 @@
 package tn.esprit.evaluation_feedback.service;
 
+import tn.esprit.evaluation_feedback.client.OralPracticeClient;
+import tn.esprit.evaluation_feedback.dto.EvaluationDetails;
 import tn.esprit.evaluation_feedback.dto.EvaluationRequest;
 import tn.esprit.evaluation_feedback.dto.EvaluationResponse;
 import tn.esprit.evaluation_feedback.entity.*;
@@ -16,11 +18,16 @@ import java.util.List;
 @Transactional
 public class EvaluationService {
     private final EvaluationRepository repository;
+    private final OralPracticeClient oralPractice;
 
     public EvaluationResponse create(EvaluationRequest request) {
         // Règle 1 : un enregistrement n'a qu'une seule évaluation
         if (repository.existsByRecordingId(request.recordingId())) {
             throw new BusinessException("Cet enregistrement est déjà évalué");
+        }
+        // Appel synchrone : l'apprenant doit avoir au moins une session orale
+        if (oralPractice.history(request.learnerId()).isEmpty()) {
+            throw new NotFoundException("Aucune session orale pour : " + request.learnerId());
         }
         Evaluation evaluation = new Evaluation();
         apply(evaluation, request);
@@ -36,6 +43,13 @@ public class EvaluationService {
     @Transactional(readOnly = true)
     public EvaluationResponse findById(Long id) {
         return EvaluationResponse.from(get(id));
+    }
+
+    @Transactional(readOnly = true)
+    public EvaluationDetails details(Long id) {
+        Evaluation evaluation = get(id);
+        return new EvaluationDetails(EvaluationResponse.from(evaluation),
+                oralPractice.history(evaluation.getLearnerId()));
     }
 
     public EvaluationResponse update(Long id, EvaluationRequest request) {

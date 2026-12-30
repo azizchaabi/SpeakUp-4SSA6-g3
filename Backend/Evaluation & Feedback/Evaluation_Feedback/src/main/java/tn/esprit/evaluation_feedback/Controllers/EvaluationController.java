@@ -1,5 +1,6 @@
 package tn.esprit.evaluation_feedback.Controllers;
 
+import tn.esprit.evaluation_feedback.dto.EvaluationDetails;
 import tn.esprit.evaluation_feedback.dto.EvaluationRequest;
 import tn.esprit.evaluation_feedback.dto.EvaluationResponse;
 import tn.esprit.evaluation_feedback.service.EvaluationService;
@@ -29,6 +30,11 @@ public class EvaluationController {
     @GetMapping("/{id}")
     public EvaluationResponse findById(@PathVariable("id") Long id) {
         return service.findById(id);
+    }
+
+    @GetMapping("/{id}/details")
+    public EvaluationDetails details(@PathVariable("id") Long id) {
+        return service.details(id);
     }
 
     @PutMapping("/{id}")

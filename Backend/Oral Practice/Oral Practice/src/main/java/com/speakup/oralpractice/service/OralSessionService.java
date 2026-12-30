@@ -5,6 +5,7 @@ import com.speakup.oralpractice.dto.OralSessionHistoryDTO;
 import com.speakup.oralpractice.dto.SpeechAnalyzeRequest;
 import com.speakup.oralpractice.dto.SpeechAnalyzeResponse;
 import com.speakup.oralpractice.entity.OralSession;
+import com.speakup.oralpractice.producer.OralPracticeProducer;
 import com.speakup.oralpractice.repository.OralSessionRepository;
 import org.springframework.stereotype.Service;
 
@@ -15,9 +16,14 @@ import java.util.List;
 public class OralSessionService {
 
     private final OralSessionRepository oralSessionRepository;
+    private final OralPracticeProducer oralPracticeProducer;
 
-    public OralSessionService(OralSessionRepository oralSessionRepository) {
+    public OralSessionService(
+            OralSessionRepository oralSessionRepository,
+            OralPracticeProducer oralPracticeProducer) {
+
         this.oralSessionRepository = oralSessionRepository;
+        this.oralPracticeProducer = oralPracticeProducer;
     }
 
     public void saveSession(
@@ -39,7 +45,12 @@ public class OralSessionService {
         session.setIsSimulated(response.getIsSimulated());
         session.setCompletedAt(LocalDateTime.now());
 
-        oralSessionRepository.save(session);
+        OralSession savedSession = oralSessionRepository.save(session);
+
+        // Publication asynchrone dans RabbitMQ
+        String message = "Nouvelle séance orale terminée : "
+                + savedSession.getSessionId();
+        oralPracticeProducer.envoyerNotification(message);
     }
 
     public List<OralSessionHistoryDTO> getUserHistory(String userId) {

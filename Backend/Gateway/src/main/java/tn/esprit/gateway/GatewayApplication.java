@@ -27,6 +27,7 @@ public class GatewayApplication {
                 .route("Oral", r -> r.path("/oral/**")
                         .uri("lb://oral-practice"))
                 .route("ai-speech-analysis", r -> r.path("/api/speech/**")
+                        .filters(f -> f.removeRequestHeader("Origin"))
                         .uri("lb://AI-SPEECH-ANALYSIS"))
                 .route("exam-simulation", r -> r.path("/exam/**")
                         .filters(f -> f.stripPrefix(1))

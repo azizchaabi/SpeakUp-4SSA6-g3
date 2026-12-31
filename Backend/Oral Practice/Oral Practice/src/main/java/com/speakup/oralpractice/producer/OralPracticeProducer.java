@@ -12,8 +12,12 @@ public class OralPracticeProducer {
         this.rabbitTemplate = rabbitTemplate;
     }
 
-    public void envoyerNotification(String message) {
-        rabbitTemplate.convertAndSend("oralPracticeQueue", message);
+    public void envoyerNotification(String message, String userId) {
+        // Le texte reste le message ; userId voyage dans un en-tête RabbitMQ
+        rabbitTemplate.convertAndSend("oralPracticeQueue", message, msg -> {
+            msg.getMessageProperties().setHeader("userId", userId);
+            return msg;
+        });
         System.out.println("Notification envoyée à RabbitMQ : " + message);
     }
 }

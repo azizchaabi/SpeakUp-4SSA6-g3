@@ -6,6 +6,10 @@ import com.speakup.oralpractice.dto.SpeechAnalyzeRequest;
 import com.speakup.oralpractice.dto.SpeechAnalyzeResponse;
 import com.speakup.oralpractice.service.OralSessionService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,9 +31,13 @@ public class OralPracticeController {
     }
 
     // AI Speech Analysis
+    @Operation(summary = "Analyser un enregistrement avec AI Speech Analysis")
+    @ApiResponse(responseCode = "200", description = "Analyse terminée et séance enregistrée")
+    @ApiResponse(responseCode = "400", description = "Données invalides", content = @Content)
+    @ApiResponse(responseCode = "503", description = "AI Speech Analysis indisponible", content = @Content)
     @PostMapping("/oral/api/recordings/analyze")
     public ResponseEntity<SpeechAnalyzeResponse> submitAndAnalyzeRecording(
-            @RequestBody SpeechAnalyzeRequest request) {
+            @Valid @RequestBody SpeechAnalyzeRequest request) {
 
         if (request.getRecordingId() == null ||
                 request.getRecordingId().isBlank()) {
@@ -41,12 +49,6 @@ public class OralPracticeController {
                 request.getSessionId().isBlank()) {
 
             request.setSessionId("session-" + UUID.randomUUID());
-        }
-
-        if (request.getUserId() == null ||
-                request.getUserId().isBlank()) {
-
-            return ResponseEntity.badRequest().build();
         }
 
         SpeechAnalyzeResponse response =

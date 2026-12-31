@@ -13,6 +13,7 @@ services:
       - mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD
       interval: 10s
       retries: 20
+    container_name: speakup-mysql
   rabbitmq:
     image: rabbitmq:3-management
     ports:
@@ -26,25 +27,27 @@ services:
       - check_port_connectivity
       interval: 10s
       retries: 20
+    container_name: speakup-rabbitmq
   keycloak:
-    image: quay.io/keycloak/keycloak:26.0.0
+    image: quay.io/keycloak/keycloak:26.0
     command:
     - start-dev
     - --import-realm
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
-      JAVA_OPTS_APPEND: "-Xms256m -Xmx512m"
     ports:
     - 8080:8080
     volumes:
     - keycloak-data:/opt/keycloak/data
     - ./keycloak:/opt/keycloak/data/import
+    container_name: speakup-keycloak
   eureka:
     build: ./Backend/EurekaServer
     image: ${DOCKERHUB_USER:-speakup}/speakup-eureka:1.0
     ports:
     - 8761:8761
+    container_name: speakup-eureka
   gateway:
     build: ./Backend/Gateway
     image: ${DOCKERHUB_USER:-speakup}/speakup-gateway:1.0
@@ -60,6 +63,7 @@ services:
       keycloak:
         condition: service_started
     restart: on-failure
+    container_name: speakup-gateway
   evaluation:
     build: ./Backend/Evaluation & Feedback/Evaluation_Feedback
     image: ${DOCKERHUB_USER:-speakup}/speakup-evaluation:1.0
@@ -83,6 +87,7 @@ services:
       keycloak:
         condition: service_started
     restart: on-failure
+    container_name: speakup-evaluation
   oral:
     build: ./Backend/Oral Practice/Oral Practice
     image: ${DOCKERHUB_USER:-speakup}/speakup-oral:1.0
@@ -100,6 +105,7 @@ services:
       mysql:
         condition: service_healthy
     restart: on-failure
+    container_name: speakup-oral
   exam:
     build: ./Backend/Exam Simulation/Exam_Simulation
     image: ${DOCKERHUB_USER:-speakup}/speakup-exam:1.0
@@ -117,6 +123,7 @@ services:
       mysql:
         condition: service_healthy
     restart: on-failure
+    container_name: speakup-exam
   learning:
     build: ./Backend/Learning Content/Learning_Content
     image: ${DOCKERHUB_USER:-speakup}/speakup-learning:1.0
@@ -137,6 +144,7 @@ services:
       rabbitmq:
         condition: service_healthy
     restart: on-failure
+    container_name: speakup-learning
   progress:
     build: ./Backend/Progress & Dashboard/Progress_Dashboard
     image: ${DOCKERHUB_USER:-speakup}/speakup-progress:1.0
@@ -149,6 +157,7 @@ services:
       eureka:
         condition: service_started
     restart: on-failure
+    container_name: speakup-progress
   notification:
     build: ./Backend/Notification
     image: ${DOCKERHUB_USER:-speakup}/speakup-notification:1.0
@@ -164,6 +173,7 @@ services:
       rabbitmq:
         condition: service_healthy
     restart: on-failure
+    container_name: speakup-notification
   ai-speech:
     build: ./Backend/AI Speech Analysis
     image: ${DOCKERHUB_USER:-speakup}/speakup-ai-speech:1.0
@@ -180,6 +190,7 @@ services:
       rabbitmq:
         condition: service_healthy
     restart: on-failure
+    container_name: speakup-ai-speech
 volumes:
   mysql-data: {}
   keycloak-data: {}

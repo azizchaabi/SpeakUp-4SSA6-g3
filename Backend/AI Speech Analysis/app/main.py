@@ -12,6 +12,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 import py_eureka_client.eureka_client as eureka_client
+from prometheus_fastapi_instrumentator import Instrumentator
 
 from app.messaging.rabbitmq_publisher import rabbitmq_publisher
 from app.routers.speech_router import router as speech_router
@@ -135,6 +136,7 @@ app.add_middleware(
 
 # Include speech analysis router
 app.include_router(speech_router)
+Instrumentator().instrument(app).expose(app, endpoint="/metrics", include_in_schema=False)
 
 
 @app.get("/", include_in_schema=False)

@@ -1,0 +1,58 @@
+# Base de données de Oral Practice
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: oral-mysql-data
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oral-mysql
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: oral-mysql
+  template:
+    metadata:
+      labels:
+        app: oral-mysql
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.0
+          env:
+            - name: MYSQL_ALLOW_EMPTY_PASSWORD
+              value: "yes"
+          ports:
+            - containerPort: 3306
+          readinessProbe:
+            exec:
+              command: ["mysqladmin", "ping", "-h", "127.0.0.1"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/mysql
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: oral-mysql-data
+---
+# Nom fixe de la base : jdbc:mysql://oral-mysql:3306
+apiVersion: v1
+kind: Service
+metadata:
+  name: oral-mysql
+spec:
+  selector:
+    app: oral-mysql
+  ports:
+    - port: 3306

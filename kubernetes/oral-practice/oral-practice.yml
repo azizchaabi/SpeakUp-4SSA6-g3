@@ -1,0 +1,72 @@
+# Oral Practice : 2 copies (pods) identiques
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oral-practice
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: oral-practice
+  template:
+    metadata:
+      labels:
+        app: oral-practice
+    spec:
+      # Attend que la base soit prête avant de démarrer
+      initContainers:
+        - name: attendre-mysql
+          image: mysql:8.0
+          command: ["sh", "-c", "until mysqladmin ping -h oral-mysql --silent; do sleep 3; done"]
+      containers:
+        - name: oral-practice
+          image: speakup-oral-practice:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8079
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:mysql://oral-mysql:3306/Oral_Practice_db?createDatabaseIfNotExist=true
+            # Eureka n'est pas dans le cluster : c'est le Service Kubernetes qui répartit les appels
+            - name: EUREKA_CLIENT_ENABLED
+              value: "false"
+            - name: JAVA_TOOL_OPTIONS
+              value: "-Xmx256m"
+          resources:
+            requests:
+              memory: 384Mi
+              cpu: 100m
+            limits:
+              memory: 640Mi
+          # Laisse le temps à l'application de démarrer
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8079
+            periodSeconds: 5
+            failureThreshold: 60
+          # Ne reçoit des requêtes que si elle est prête
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8079
+            periodSeconds: 5
+          # Redémarrée automatiquement si elle ne répond plus
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8079
+            periodSeconds: 10
+---
+# Point d'entrée unique (http://localhost:8090) : répartit les requêtes entre les copies
+apiVersion: v1
+kind: Service
+metadata:
+  name: oral-practice
+spec:
+  type: LoadBalancer
+  selector:
+    app: oral-practice
+  ports:
+    - port: 8090
+      targetPort: 8079

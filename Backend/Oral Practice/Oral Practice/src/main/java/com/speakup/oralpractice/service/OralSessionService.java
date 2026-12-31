@@ -59,7 +59,8 @@ public class OralSessionService {
         String message = "Nouvelle séance orale terminée : "
                 + savedSession.getSessionId();
         try {
-            oralPracticeProducer.envoyerNotification(message, savedSession.getUserId());
+            oralPracticeProducer.envoyerNotification(
+                    message, savedSession.getUserId(), savedSession.getSessionId());
         } catch (AmqpException ex) {
             // La séance est déjà enregistrée : une panne de RabbitMQ ne bloque pas l'utilisateur
             log.warn("RabbitMQ indisponible, notification non envoyée : {}", ex.getMessage());

@@ -21,7 +21,8 @@ public class OralPracticeConsumer {
     @RabbitListener(queues = RabbitMQConfig.ORAL_PRACTICE_QUEUE)
     public void recevoirNotification(
             @Payload String message,
-            @Header(name = "userId", defaultValue = "inconnu") String userId) {
+            @Header(name = "userId", defaultValue = "inconnu") String userId,
+            @Header(name = "sessionId", defaultValue = "inconnu") String sessionId) {
 
         System.out.println("===========================");
         System.out.println(" NOUVELLE NOTIFICATION ");
@@ -33,6 +34,8 @@ public class OralPracticeConsumer {
                 "source", "ORAL-PRACTICE",
                 "eventType", "ORAL_SESSION_COMPLETED",
                 "userId", userId,
+                "sessionId", sessionId,
+                "status", "COMPLETED",
                 "message", message));
     }
 }

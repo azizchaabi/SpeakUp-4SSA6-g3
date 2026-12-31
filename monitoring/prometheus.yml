@@ -1,0 +1,53 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: "eureka-server"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["eureka-server:8761"]
+
+  - job_name: "gateway"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["gateway:8888"]
+
+  - job_name: "exam-simulation"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["exam-simulation:8081"]
+
+  - job_name: "evaluation-feedback"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["evaluation-feedback:8082"]
+
+  - job_name: "learning-content"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["learning-content:8083"]
+
+  - job_name: "progress-dashboard"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["progress-dashboard:8084"]
+
+  - job_name: "notification-service"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["notification:8085"]
+
+  - job_name: "oral-practice"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["oral-practice:8079"]
+
+  - job_name: "ai-speech-analysis"
+    metrics_path: "/metrics"
+    static_configs:
+      - targets: ["ai-speech-analysis:8000"]

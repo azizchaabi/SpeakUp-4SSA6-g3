@@ -1,5 +1,6 @@
 package tn.esprit.learning_content.exception;
 
+import io.github.resilience4j.ratelimiter.RequestNotPermitted;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -41,6 +42,19 @@ public class GlobalExceptionHandler {
             fieldErrors.put(err.getField(), err.getDefaultMessage());
         }
         return buildError(HttpStatus.BAD_REQUEST, "Erreur de validation des données envoyées.", request.getRequestURI(), fieldErrors);
+    }
+
+    @ExceptionHandler(RequestNotPermitted.class)
+    public ResponseEntity<Map<String, Object>> handleRateLimitExceeded(
+            RequestNotPermitted ex,
+            HttpServletRequest request
+    ) {
+        return buildError(
+                HttpStatus.TOO_MANY_REQUESTS,
+                "Trop de requêtes : limite atteinte (maximum 5 requêtes toutes les 10 secondes). Veuillez réessayer dans quelques instants.",
+                request.getRequestURI(),
+                null
+        );
     }
 
     private ResponseEntity<Map<String, Object>> buildError(

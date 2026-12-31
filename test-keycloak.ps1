@@ -23,3 +23,10 @@ Test-Call "amine (user), GET" 200 "GET" $api $user
 Test-Call "amine (user), DELETE" 403 "DELETE" "$api/999999" $user
 Test-Call "ahmed (admin), GET" 200 "GET" $api $admin
 Test-Call "ahmed (admin), DELETE id inexistant" 404 "DELETE" "$api/999999" $admin
+
+Write-Host "--- Acces direct au microservice (8082) ---"
+$direct = "http://localhost:8082/api/evaluations"
+Test-Call "Sans token, GET" 401 "GET" $direct $null
+Test-Call "amine (user), GET" 200 "GET" $direct $user
+Test-Call "amine (user), DELETE" 403 "DELETE" "$direct/999999" $user
+Test-Call "ahmed (admin), DELETE id inexistant" 404 "DELETE" "$direct/999999" $admin
